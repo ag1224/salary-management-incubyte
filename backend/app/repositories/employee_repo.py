@@ -18,3 +18,9 @@ class EmployeeRepository:
         await self.session.flush()
         await self.session.refresh(employee)
         return employee
+
+    async def get_by_id(self, employee_id: int) -> Employee | None:
+        result = await self.session.exec(
+            select(Employee).where(Employee.id == employee_id)
+        )
+        return result.first()

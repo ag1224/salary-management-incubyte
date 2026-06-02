@@ -30,3 +30,9 @@ class EmployeeService:
             raise DuplicateEmailError(f"Email {data.email} already exists") from exc
         return EmployeeResponse.model_validate(employee)
 
+    async def get_by_id(self, employee_id: int) -> EmployeeResponse:
+        employee = await self.repo.get_by_id(employee_id)
+        if not employee:
+            raise EmployeeNotFound(f"Employee {employee_id} not found")
+        return EmployeeResponse.model_validate(employee)
+
