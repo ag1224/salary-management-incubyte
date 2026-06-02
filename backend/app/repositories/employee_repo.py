@@ -24,3 +24,7 @@ class EmployeeRepository:
             select(Employee).where(Employee.id == employee_id)
         )
         return result.first()
+
+    async def get_by_email(self, email: str) -> Employee | None:
+        result = await self.session.exec(select(Employee).where(Employee.email == email))
+        return result.first()
