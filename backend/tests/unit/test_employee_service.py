@@ -48,3 +48,11 @@ async def test_get_employee_by_id_not_found_raises(db_session):
 
 
 @pytest.mark.asyncio
+
+async def test_create_employee_rejects_duplicate_email(db_session):
+    service = EmployeeService(db_session)
+    await service.create(_employee_data())
+    with pytest.raises(DuplicateEmailError):
+        await service.create(_employee_data(email="jane@acme.com"))
+
+
