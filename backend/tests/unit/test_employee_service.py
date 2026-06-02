@@ -30,3 +30,13 @@ async def test_create_employee_persists(db_session):
 
 
 @pytest.mark.asyncio
+
+async def test_get_employee_by_id_returns_record(db_session):
+    service = EmployeeService(db_session)
+    created = await service.create(_employee_data())
+    fetched = await service.get_by_id(created.id)
+    assert fetched.id == created.id
+    assert fetched.full_name == "Jane Doe"
+
+
+@pytest.mark.asyncio
