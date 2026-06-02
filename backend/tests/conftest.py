@@ -5,9 +5,8 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import create_async_engine
-from sqlmodel.ext.asyncio.session import AsyncSession
-
 from sqlmodel import SQLModel
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.db import get_session
 from app.main import create_app
@@ -26,11 +25,9 @@ def anyio_backend():
 @pytest_asyncio.fixture(scope="session")
 async def engine():
     eng = create_async_engine(TEST_DATABASE_URL, echo=False)
-
     async with eng.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)
     yield eng
-
     async with eng.begin() as conn:
         await conn.run_sync(SQLModel.metadata.drop_all)
     await eng.dispose()
@@ -46,7 +43,6 @@ async def db_session(engine) -> AsyncGenerator[AsyncSession, None]:
         finally:
             await session.close()
             await transaction.rollback()
-
 
 
 @pytest_asyncio.fixture
