@@ -40,3 +40,11 @@ async def test_get_employee_by_id_returns_record(db_session):
 
 
 @pytest.mark.asyncio
+
+async def test_get_employee_by_id_not_found_raises(db_session):
+    service = EmployeeService(db_session)
+    with pytest.raises(EmployeeNotFound):
+        await service.get_by_id(99999)
+
+
+@pytest.mark.asyncio
