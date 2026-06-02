@@ -30,7 +30,6 @@ async def test_create_employee_persists(db_session):
 
 
 @pytest.mark.asyncio
-
 async def test_get_employee_by_id_returns_record(db_session):
     service = EmployeeService(db_session)
     created = await service.create(_employee_data())
@@ -40,7 +39,6 @@ async def test_get_employee_by_id_returns_record(db_session):
 
 
 @pytest.mark.asyncio
-
 async def test_get_employee_by_id_not_found_raises(db_session):
     service = EmployeeService(db_session)
     with pytest.raises(EmployeeNotFound):
@@ -48,13 +46,11 @@ async def test_get_employee_by_id_not_found_raises(db_session):
 
 
 @pytest.mark.asyncio
-
 async def test_create_employee_rejects_duplicate_email(db_session):
     service = EmployeeService(db_session)
     await service.create(_employee_data())
     with pytest.raises(DuplicateEmailError):
         await service.create(_employee_data(email="jane@acme.com"))
-
 
 
 def test_create_employee_rejects_negative_salary():
@@ -65,3 +61,19 @@ def test_create_employee_rejects_negative_salary():
 
 
 @pytest.mark.asyncio
+async def test_update_employee_salary(db_session):
+    service = EmployeeService(db_session)
+    created = await service.create(_employee_data())
+    updated = await service.update(
+        created.id, EmployeeUpdate(salary=Decimal("150000.00"))
+    )
+    assert updated.salary == Decimal("150000.00")
+
+
+@pytest.mark.asyncio
+async def test_delete_employee(db_session):
+    service = EmployeeService(db_session)
+    created = await service.create(_employee_data(email="delete@acme.com"))
+    await service.delete(created.id)
+    with pytest.raises(EmployeeNotFound):
+        await service.get_by_id(created.id)
