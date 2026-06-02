@@ -1,0 +1,32 @@
+from decimal import Decimal
+
+import pytest
+
+from app.exceptions import DuplicateEmailError, EmployeeNotFound, ValidationError
+from app.schemas.employee import EmployeeCreate, EmployeeUpdate
+from app.services.employee_service import EmployeeService
+
+
+def _employee_data(**overrides):
+    base = {
+        "full_name": "Jane Doe",
+        "email": "jane@acme.com",
+        "country": "US",
+        "department": "Engineering",
+        "job_title": "Software Engineer",
+        "salary": Decimal("120000.00"),
+        "currency": "USD",
+    }
+    base.update(overrides)
+    return EmployeeCreate(**base)
+
+
+@pytest.mark.asyncio
+async def test_create_employee_persists(db_session):
+    service = EmployeeService(db_session)
+    result = await service.create(_employee_data())
+    assert result.id is not None
+    assert result.email == "jane@acme.com"
+
+
+@pytest.mark.asyncio
