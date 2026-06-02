@@ -56,3 +56,12 @@ async def test_create_employee_rejects_duplicate_email(db_session):
         await service.create(_employee_data(email="jane@acme.com"))
 
 
+
+def test_create_employee_rejects_negative_salary():
+    import pydantic
+
+    with pytest.raises(pydantic.ValidationError):
+        _employee_data(salary=Decimal("-1"))
+
+
+@pytest.mark.asyncio
