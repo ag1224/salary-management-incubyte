@@ -38,3 +38,10 @@ class EmployeeResponse(SQLModel):
     currency: str
     created_at: datetime
     updated_at: datetime
+
+
+class EmployeeListResponse(SQLModel):
+    items: list[EmployeeResponse]
+    total: int
+    page: int
+    page_size: int
